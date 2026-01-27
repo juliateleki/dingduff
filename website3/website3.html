@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>DingDuff | Transparent AI Research Workspace</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      :root {
+        --bg: #0b1020;
+        --bg-sidebar: #020617;
+        --bg-main: #0f172a;
+        --bg-card: #020617;
+        --accent: #f97316; /* coral-orange */
+        --accent-soft: #fed7aa;
+        --accent-alt: #22c55e;
+        --sand: #fef3c7;
+        --text-main: #e5e7eb;
+        --text-muted: #9ca3af;
+        --border-subtle: #1f2937;
+        --radius-lg: 18px;
+        --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background: radial-gradient(
+            circle at top left,
+            #1f2937 0,
+            transparent 55%
+          ),
+          radial-gradient(circle at bottom right, #0b1020 0, transparent 55%),
+          var(--bg);
+        color: var(--text-main);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: var(--accent-soft);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      /* Sidebar */
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        height: 100vh;
+        background: radial-gradient(circle at top, #1f2937 0, transparent 55%),
+          var(--bg-sidebar);
+        border-right: 1px solid var(--border-subtle);
+        padding: 1.6rem 1.4rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.8rem;
+      }
+
+      .brand-block {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        background: radial-gradient(
+          circle at 30% 20%,
+          #fefce8,
+          #f97316 45%,
+          #020617
+        );
+        box-shadow: 0 0 0 1px rgba(254, 243, 199, 0.3),
+          0 10px 24px rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #020617;
+      }
+
+      .brand-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.08rem;
+      }
+
+      .brand-name {
+        font-size: 1.02rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .brand-tagline {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .pill-small {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 0.4rem;
+      }
+
+      .pill-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--accent-alt);
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+      }
+
+      .nav-section-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--text-muted);
+        margin-bottom: 0.6rem;
+      }
+
+      .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        font-size: 0.9rem;
+      }
+
+      .sidebar-link {
+        padding: 0.4rem 0.4rem;
+        border-radius: 999px;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid transparent;
+      }
+
+      .sidebar-link span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .sidebar-link small {
+        font-size: 0.7rem;
+        color: #4b5563;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+      }
+
+      .sidebar-link:hover {
+        border-color: rgba(249, 115, 22, 0.4);
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--sand);
+      }
+
+      .sidebar-link.active {
+        border-color: rgba(249, 115, 22, 0.85);
+        background: rgba(249, 115, 22, 0.1);
+        color: var(--sand);
+      }
+
+      .sidebar-callout {
+        margin-top: auto;
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(249, 115, 22, 0.5);
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(249, 115, 22, 0.22),
+            transparent 60%
+          ),
+          #020617;
+        padding: 1rem 1rem 0.9rem;
+        font-size: 0.84rem;
+      }
+
+      .sidebar-callout-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+      }
+
+      .sidebar-callout p {
+        margin: 0.25rem 0 0.7rem;
+        color: var(--text-muted);
+      }
+
+      .btn-sidebar {
+        display: inline-block;
+        padding: 0.4rem 0.9rem;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 500;
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        color: #020617;
+      }
+
+      .sidebar-footnote {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-top: 0.5rem;
+      }
+
+      /* Main area */
+
+      .main {
+        background: radial-gradient(
+            circle at top right,
+            #1f2937 0,
+            transparent 55%
+          ),
+          var(--bg-main);
+        min-height: 100vh;
+        padding: 1.6rem 1.8rem 2rem;
+        overflow-x: hidden;
+      }
+
+      .main-inner {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      .hero {
+        margin-bottom: 2.4rem;
+        padding-bottom: 1.6rem;
+        border-bottom: 1px solid var(--border-subtle);
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+      }
+
+      .hero-kicker {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--accent-soft);
+        margin-bottom: 0.9rem;
+      }
+
+      .hero-title {
+        font-size: clamp(2rem, 2.8vw + 1rem, 2.6rem);
+        line-height: 1.15;
+        margin-bottom: 0.7rem;
+      }
+
+      .hero-title span {
+        color: var(--sand);
+      }
+
+      .hero-body {
+        font-size: 0.96rem;
+        color: var(--text-muted);
+        margin-bottom: 1.1rem;
+        max-width: 32rem;
+      }
+
+      .hero-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-bottom: 1.1rem;
+      }
+
+      .tag {
+        font-size: 0.78rem;
+        padding: 0.22rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        color: var(--text-muted);
+        background: rgba(15, 23, 42, 0.9);
+      }
+
+      .hero-note {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .hero-panel {
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        background: linear-gradient(
+            135deg,
+            rgba(249, 115, 22, 0.18),
+            transparent 55%
+          ),
+          rgba(15, 23, 42, 0.96);
+        padding: 1rem 1.1rem 0.9rem;
+        font-size: 0.84rem;
+      }
+
+      .hero-panel-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--text-muted);
+        margin-bottom: 0.3rem;
+      }
+
+      .hero-panel-block {
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        padding: 0.65rem 0.75rem;
+        background: rgba(15, 23, 42, 0.9);
+        margin-bottom: 0.6rem;
+      }
+
+      .hero-panel-block strong {
+        color: var(--accent-soft);
+        font-weight: 500;
+      }
+
+      .hero-panel-list {
+        padding-left: 1.1rem;
+        margin: 0.2rem 0 0.4rem;
+        color: var(--text-muted);
+      }
+
+      .hero-panel-list li {
+        margin-bottom: 0.12rem;
+      }
+
+      .hero-panel-footer {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-top: 0.4rem;
+      }
+
+      .hero-badge {
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid rgba(248, 250, 252, 0.2);
+        background: rgba(15, 23, 42, 0.9);
+      }
+
+      .section {
+        margin-bottom: 2.3rem;
+      }
+
+      .section-header {
+        margin-bottom: 0.9rem;
+      }
+
+      .section-kicker {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--text-muted);
+        margin-bottom: 0.25rem;
+      }
+
+      .section-title {
+        font-size: 1.35rem;
+        margin-bottom: 0.15rem;
+      }
+
+      .section-lead {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        max-width: 40rem;
+      }
+
+      .section-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+        gap: 1.6rem;
+        margin-top: 1rem;
+      }
+
+      .card {
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        padding: 1.15rem 1.2rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .card h3 {
+        margin: 0 0 0.45rem;
+        font-size: 1rem;
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-bottom: 0.6rem;
+      }
+
+      .badge {
+        font-size: 0.74rem;
+        padding: 0.18rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        color: var(--text-muted);
+      }
+
+      .badge.accent {
+        border-color: rgba(249, 115, 22, 0.9);
+        color: var(--accent-soft);
+      }
+
+      .list {
+        padding-left: 1.1rem;
+        margin: 0.25rem 0 0.7rem;
+        color: var(--text-muted);
+      }
+
+      .list li {
+        margin-bottom: 0.25rem;
+      }
+
+      .quote {
+        border-left: 2px solid var(--accent);
+        padding-left: 0.7rem;
+        font-size: 0.86rem;
+        color: var(--text-muted);
+        margin-top: 0.4rem;
+      }
+
+      .highlight {
+        color: var(--sand);
+        font-weight: 500;
+      }
+
+      .goal-card {
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(250, 204, 21, 0.5);
+        background: radial-gradient(
+            circle at top,
+            rgba(254, 243, 199, 0.18),
+            transparent 60%
+          ),
+          rgba(15, 23, 42, 0.98);
+        padding: 1rem 1.1rem 0.9rem;
+        font-size: 0.9rem;
+      }
+
+      .goal-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--sand);
+        margin-bottom: 0.3rem;
+      }
+
+      .team-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+        font-size: 0.86rem;
+      }
+
+      .team-card {
+        border-radius: 14px;
+        border: 1px solid var(--border-subtle);
+        background: rgba(15, 23, 42, 0.9);
+        padding: 0.8rem 0.85rem;
+      }
+
+      .team-role {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--text-muted);
+        margin-bottom: 0.2rem;
+      }
+
+      .team-name {
+        font-weight: 500;
+        margin-bottom: 0.1rem;
+      }
+
+      .team-tagline {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .ethos-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.05fr);
+        gap: 1.6rem;
+        margin-top: 0.8rem;
+      }
+
+      .ethos-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px dashed rgba(148, 163, 184, 0.6);
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        margin-bottom: 0.6rem;
+      }
+
+      .ethos-pill strong {
+        color: var(--accent-soft);
+      }
+
+      .tiny-note {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-top: 0.4rem;
+      }
+
+      .divider {
+        height: 1px;
+        background: linear-gradient(
+          to right,
+          transparent,
+          rgba(55, 65, 81, 0.9),
+          transparent
+        );
+        margin: 2.1rem 0 0.9rem;
+      }
+
+      footer {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        padding-bottom: 0.5rem;
+      }
+
+      /* Responsive */
+
+      @media (max-width: 960px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .sidebar {
+          position: static;
+          height: auto;
+          flex-direction: row;
+          align-items: flex-start;
+          gap: 1.4rem;
+          padding-bottom: 1rem;
+        }
+
+        .sidebar-nav,
+        .sidebar-callout,
+        .sidebar-footnote {
+          display: none;
+        }
+
+        .main {
+          padding-inline: 1.4rem;
+        }
+
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .hero-panel {
+          margin-top: 0.8rem;
+        }
+
+        .section-grid,
+        .ethos-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .team-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 600px) {
+        .main {
+          padding-inline: 1rem;
+        }
+
+        .team-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div>
+          <div class="brand-block">
+            <div class="brand-mark">DD</div>
+            <div class="brand-text">
+              <div class="brand-name">DingDuff</div>
+              <div class="brand-tagline">Case-aware AI research workspace</div>
+            </div>
+          </div>
+          <div class="pill-small">
+            <span class="pill-dot"></span>
+            <span>Built on CourtListener</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="nav-section-label">Sections</div>
+          <nav class="sidebar-nav">
+            <a href="#about" class="sidebar-link active">
+              <span>About the product</span>
+              <small>01</small>
+            </a>
+            <a href="#how" class="sidebar-link">
+              <span>How we use CourtListener + LLMs</span>
+              <small>02</small>
+            </a>
+            <a href="#development" class="sidebar-link">
+              <span>Development story &amp; goals</span>
+              <small>03</small>
+            </a>
+            <a href="#team" class="sidebar-link">
+              <span>Who we are</span>
+              <small>04</small>
+            </a>
+            <a href="#ethos" class="sidebar-link">
+              <span>Ethos &amp; transparency</span>
+              <small>05</small>
+            </a>
+          </nav>
+        </div>
+
+        <div class="sidebar-callout">
+          <div class="sidebar-callout-title">Early-access interest</div>
+          <p>
+            This is placeholder text where we’ll eventually invite small teams
+            to try DingDuff with real matters and share feedback.
+          </p>
+          <button class="btn-sidebar">Request early access</button>
+          <div class="sidebar-footnote">
+            Text here is intentionally generic so the team can decide on exact
+            language and sign-up flow later.
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="main">
+        <div class="main-inner">
+          <!-- Hero -->
+          <section class="hero" id="top">
+            <div>
+              <div class="hero-kicker">CourtListener first. LLMs second.</div>
+              <h1 class="hero-title">
+                An AI tool for lawyers that starts
+                <span>with real cases</span>, not vibes.
+              </h1>
+              <p class="hero-body">
+                DingDuff is an AI tool for lawyers that draws on CourtListener
+                to surface specific, relevant cases based on your prompt — then
+                uses large language models to help you compare and understand
+                them faster.
+              </p>
+              <div class="hero-tags">
+                <span class="tag">Built on the CourtListener API</span>
+                <span class="tag">Designed by lawyers + developers</span>
+                <span class="tag">Transparent about limitations</span>
+              </div>
+              <p class="hero-note">
+                Placeholder: this paragraph is where we’ll link to a short demo,
+                a few screenshots, or a “sample workflow” once we have them
+                ready.
+              </p>
+            </div>
+
+            <aside class="hero-panel">
+              <div class="hero-panel-label">At a glance</div>
+              <div class="hero-panel-block">
+                <strong>What DingDuff does</strong>
+                <ul class="hero-panel-list">
+                  <li>
+                    Pulls opinions from CourtListener via structured API calls
+                  </li>
+                  <li>Uses LLMs to summarize, contrast, and flag patterns</li>
+                  <li>
+                    Links directly back to the full opinions you can inspect
+                  </li>
+                </ul>
+              </div>
+              <div class="hero-panel-block">
+                <strong>What DingDuff is not</strong>
+                <ul class="hero-panel-list">
+                  <li>A generic “ask any question” chat bot</li>
+                  <li>A replacement for your judgment as a lawyer</li>
+                  <li>A black box that hides where answers come from</li>
+                </ul>
+              </div>
+              <div class="hero-panel-footer">
+                <span class="hero-badge"
+                  >LLM + retrieval, grounded in CourtListener</span
+                >
+                <span
+                  >Text here is placeholder and can be rewritten freely.</span
+                >
+              </div>
+            </aside>
+          </section>
+
+          <!-- About & How it works -->
+          <section class="section" id="about">
+            <div class="section-header">
+              <div class="section-kicker">About the product</div>
+              <h2 class="section-title">
+                A research helper built on open law.
+              </h2>
+              <p class="section-lead">
+                DingDuff is designed for everyday legal work: drafting,
+                reviewing, and sanity-checking. It grounds answers in case law
+                from CourtListener before any language model starts generating
+                text.
+              </p>
+            </div>
+
+            <div class="section-grid" id="how">
+              <article class="card">
+                <h3>How we draw from CourtListener</h3>
+                <div class="badge-row">
+                  <span class="badge accent">CourtListener API</span>
+                  <span class="badge">Opinion retrieval</span>
+                  <span class="badge">Filters &amp; constraints</span>
+                </div>
+                <p>
+                  Under the hood, DingDuff sends structured API calls to
+                  CourtListener to retrieve opinions that match your prompt’s
+                  jurisdiction, timeframe, and subject matter.
+                </p>
+                <ul class="list">
+                  <li>Parse the prompt for jurisdictions, dates, and topics</li>
+                  <li>Call CourtListener’s API to fetch candidate opinions</li>
+                  <li>
+                    Rank and cluster results before any summarization happens
+                  </li>
+                </ul>
+                <p>
+                  This section intentionally uses placeholder language so
+                  Stephanie can decide how much technical detail is right for
+                  the public site. We can expand it with specific endpoints,
+                  limits, and examples later.
+                </p>
+                <p class="tiny-note">
+                  <strong>Shoutout:</strong> DingDuff exists because of the work
+                  of
+                  <a
+                    href="https://www.courtlistener.com/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    CourtListener</a
+                  >
+                  and the Free Law Project. Our goal is to build a more usable
+                  layer on top of that foundation — not to hide it.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>How LLMs fit in — and how we’re different</h3>
+                <p>
+                  Once relevant opinions are in hand, we use large language
+                  models to help with pattern-finding and explanation, not to
+                  invent citations.
+                </p>
+                <ul class="list">
+                  <li>Summaries anchored in specific, retrieved cases</li>
+                  <li>
+                    Side-by-side comparisons of holdings and fact patterns
+                  </li>
+                  <li>Callouts when a case looks like an outlier</li>
+                </ul>
+                <p class="quote">
+                  Placeholder: here we’ll add a short, lawyer-friendly
+                  explanation of LLMs — what they’re good at, where they fail,
+                  and how DingDuff’s design is meant to keep you in control.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <!-- Development & goal -->
+          <section class="section" id="development">
+            <div class="section-header">
+              <div class="section-kicker">Development &amp; goals</div>
+              <h2 class="section-title">
+                From plugin experiment to focused web app.
+              </h2>
+              <p class="section-lead">
+                DingDuff began as a simple plugin that sat on top of other AI
+                chat tools. When it started to actually help with live matters,
+                it grew into a dedicated product with a small, named team.
+              </p>
+            </div>
+
+            <div class="section-grid">
+              <article class="card">
+                <h3>The origin story</h3>
+                <p>
+                  <strong>Kyle Dingman</strong> created the first version of
+                  DingDuff to answer a practical question: how do we keep AI
+                  answers tied to real cases instead of letting them drift?
+                </p>
+                <p>
+                  Early versions focused on quickly finding relevant opinions
+                  while you were already in a chat interface. Over time, it
+                  became clear we needed a space that was purpose-built for
+                  legal research — not just another generic chat box.
+                </p>
+                <p>
+                  This paragraph is intentionally broad so we can later add
+                  specific anecdotes, dates, or “we knew this mattered when…”
+                  stories.
+                </p>
+              </article>
+
+              <aside class="goal-card">
+                <div class="goal-label">What our goal is</div>
+                <p>
+                  Help lawyers
+                  <span class="highlight">complete tasks efficiently</span> and
+                  <span class="highlight">boost productivity</span> — while
+                  staying honest about what the tool can and can’t do.
+                </p>
+                <ul class="list">
+                  <li>Shorten the path from question to on-point cases</li>
+                  <li>Make patterns across multiple opinions easier to see</li>
+                  <li>
+                    Keep professional judgment and ethics in the foreground
+                  </li>
+                </ul>
+                <p class="tiny-note">
+                  Placeholder: we’ll likely replace this with concrete workflows
+                  (drafting, memo review, prep for argument) so visitors see how
+                  DingDuff fits into their day-to-day.
+                </p>
+              </aside>
+            </div>
+          </section>
+
+          <!-- Team -->
+          <section class="section" id="team">
+            <div class="section-header">
+              <div class="section-kicker">Who we are</div>
+              <h2 class="section-title">Four people, listed by name.</h2>
+              <p class="section-lead">
+                DingDuff is built by two lawyers and two developers. There’s no
+                anonymous innovation lab; the people working on the product are
+                the ones you see here.
+              </p>
+            </div>
+
+            <div class="team-grid">
+              <div class="team-card">
+                <div class="team-role">Lawyer</div>
+                <div class="team-name">Kyle Dingman</div>
+                <div class="team-tagline">
+                  Created DingDuff and practices law, making sure product
+                  decisions stay grounded in actual cases, clients, and
+                  deadlines.
+                </div>
+              </div>
+              <div class="team-card">
+                <div class="team-role">Lawyer</div>
+                <div class="team-name">Stephanie Duff O’Bryan</div>
+                <div class="team-tagline">
+                  Shapes content, safeguards, and direction so the tool matches
+                  how lawyers really work — not just how software imagines they
+                  do.
+                </div>
+              </div>
+              <div class="team-card">
+                <div class="team-role">Developer</div>
+                <div class="team-name">Jeremy Boyd</div>
+                <div class="team-tagline">
+                  Leads backend, infrastructure, and integrations, including how
+                  DingDuff connects to CourtListener and LLM providers.
+                </div>
+              </div>
+              <div class="team-card">
+                <div class="team-role">Developer</div>
+                <div class="team-name">Julia Teleki</div>
+                <div class="team-tagline">
+                  Focuses on frontend and UX, turning complex AI workflows into
+                  interfaces that feel calm, clear, and explainable.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ethos -->
+          <section class="section" id="ethos">
+            <div class="section-header">
+              <div class="section-kicker">Ethos &amp; transparency</div>
+              <h2 class="section-title">
+                More Wikipedia &amp; Reddit, less “trust us, it’s AI.”
+              </h2>
+              <p class="section-lead">
+                We want DingDuff to feel like a tool you can inspect, question,
+                and improve — not a glossy box with a trademarked name and fine
+                print.
+              </p>
+            </div>
+
+            <div class="ethos-grid">
+              <article class="card">
+                <div class="ethos-pill">
+                  <span>We prefer</span>
+                  <strong>“here’s how it works”</strong>
+                  <span>over “just trust us.”</span>
+                </div>
+                <p>
+                  Our ethos leans closer to Wikipedia and Reddit than to
+                  traditional enterprise marketing. We’d rather show you
+                  sources, caveats, and change logs than pretend the system is
+                  infallible.
+                </p>
+                <ul class="list">
+                  <li>
+                    Always link back to original opinions in CourtListener
+                  </li>
+                  <li>Document how DingDuff uses LLMs, in plain language</li>
+                  <li>
+                    Invite users to flag issues instead of hiding feedback
+                  </li>
+                </ul>
+                <p class="tiny-note">
+                  Placeholder: this space can hold concrete commitments — public
+                  changelogs, known limitations, or “how to read our answers”
+                  guides.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Talking openly about risk</h3>
+                <p>
+                  LLMs can be incredibly helpful — and confidently wrong. Part
+                  of our job is to keep those risks visible, so lawyers can use
+                  DingDuff responsibly.
+                </p>
+                <ul class="list">
+                  <li>Frame outputs as starting points, not finished work</li>
+                  <li>
+                    Make uncertainty and gaps visible instead of smoothing them
+                  </li>
+                  <li>
+                    Give you tools to annotate, correct, and export your own
+                    view
+                  </li>
+                </ul>
+                <p class="quote">
+                  Placeholder: here we’ll eventually tie this to competence,
+                  supervision, and confidentiality in more explicit terms, once
+                  we finalize our guidance with the lawyers on the team.
+                </p>
+              </article>
+            </div>
+
+            <div class="divider"></div>
+            <footer>
+              This page is a working design draft. Layout and wording are
+              flexible so the DingDuff team can run an “eye test” against the
+              other options and see what feels most like us.
+            </footer>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
